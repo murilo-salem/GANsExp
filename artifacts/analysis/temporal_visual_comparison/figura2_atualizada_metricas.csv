@@ -1,0 +1,3 @@
+fid,bloco,dose_n,seed,epocas,train_blocks,checkpoint,checkpoint_sha256,pixels_mask,mae_red,mae_rededge,mae_nir
+1,1,0,7,2000,2-3-4,artifacts/runs/2324_strict_gan_regression_e2000/results/features/blocks2-3-4_s7_e2000.pth,1dc2b840db9367182e0437239171bc4ca696f304f1d5921237347b1a4caacae2,65536,0.06773017346858978,0.13111524283885956,0.15733303129673004
+132,4,0,7,2000,1-2-3,artifacts/runs/2324_strict_gan_regression_e2000/results/features/blocks1-2-3_s7_e2000.pth,61419b4f449a52a4406ead8b0ec7a67e744486e27fb2982703a1f4410299beab,65536,0.04599159210920334,0.10715481638908386,0.13908474147319794

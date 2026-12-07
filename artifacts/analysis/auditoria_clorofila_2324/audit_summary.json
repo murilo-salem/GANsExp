@@ -1,0 +1,40 @@
+{
+  "scope": "120 real image crops, 24 R5; synthetic pixels not reaudited",
+  "nonfinite_band_values": 0,
+  "negative_band_values": 0,
+  "band_values_above_one": 0,
+  "invalid_cire_selected_pixels": 6,
+  "problematic": [
+    {
+      "fid": 130,
+      "stage": "R5",
+      "nonfinite": 0,
+      "negative": 0,
+      "over_one": 0,
+      "selected": 59336,
+      "invalid_cire": 1,
+      "zero_re_all": 32,
+      "nearzero_re_selected": 1,
+      "cire_mean": 5.703612327575684,
+      "cire_valid": 0.6123459935188293,
+      "cire_max": 302095.9375,
+      "re_min_selected": 0.0
+    },
+    {
+      "fid": 131,
+      "stage": "R5",
+      "nonfinite": 0,
+      "negative": 0,
+      "over_one": 0,
+      "selected": 59736,
+      "invalid_cire": 5,
+      "zero_re_all": 89,
+      "nearzero_re_selected": 1,
+      "cire_mean": 72.8928451538086,
+      "cire_valid": 0.4849998652935028,
+      "cire_max": 2132305.75,
+      "re_min_selected": 0.0
+    }
+  ],
+  "correction": "Only CIrededge real means at invalid denominator pixels; all arrays and GAN weights unchanged"
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=ABC season 22/23 R5 replication: real/synthetic/hybrid and figures 1-7
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=/home/murilo/Documentos/ABC
+Environment=PYTHONUNBUFFERED=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=4
+Environment=MPLBACKEND=Agg
+Environment=PYTORCH_ALLOC_CONF=expandable_segments:True
+ExecStart=/home/murilo/Documentos/ABC/.venv/bin/python -u scripts/run_2223_r5_replication.py all
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=300
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

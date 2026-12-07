@@ -1,5 +1,15 @@
 # Status honesto dos resultados — projeto milho
 
+**Atualização de 13/11/2026 — parcela 131/R5:** a correção restrita dos cinco pixels
+inválidos de CIrededge real foi consolidada em uma execução separada. Com as 24
+parcelas e seleção refeita entre seis variantes previamente treinadas, biomassa
+obteve R² real=0,439 e híbrido=0,559; produtividade, real=0,443 e híbrido=0,544.
+O ganho de produtividade tem IC95% [−0,001; 0,203], que inclui zero. Esta reanálise
+exploratória preserva imagens, outras parcelas e todos os atributos sintéticos.
+Veja o [protocolo](../PARCEL131_CORRECTION.md) e o
+[relatório](../../artifacts/runs/2324_parcel131_only/RELATORIO.md).
+As seções históricas seguintes não foram recalculadas por essa execução.
+
 Registro consolidado dos resultados **reais** (relidos dos `.txt` de saída), incluindo as
 melhorias puramente de código feitas com os dados atuais e as correções de números que estavam
 otimistas no README e no fluxograma histórico. Sem coletar dado novo.

@@ -2,6 +2,9 @@
 
 | ID | Safra | Objetivo | Estado | Fonte de verdade |
 |---|---|---|---|---|
+| `2223_r5_replication` | 22/23 | Replicação R5 do pacote 23/24: real/sintético/híbrido, variantes Pix2Pix, mapas e figuras 1–7; 48 recortes agregados em 24 unidades bloco+dose | execução iniciada; resultados finais somente com `completion.json` | `artifacts/runs/2223_r5_replication/` |
+| `2324_modern_gan_ablation_6h` | 23/24 | GANs pareadas com geradores modernos; produtividade principal, biomassa secundária; máscara exclusiva de fid=131/R5 real | executor com limite de 6h; épocas e disponibilidade em `preflight.json`; resultados finais somente com `completion.json` | `artifacts/runs/2324_modern_gan_ablation_6h/` |
+| `2324_parcel131_only` | 23/24 | Correção exclusiva de CIrededge real de fid=131/R5; regressão estrita, seleção entre seis variantes treinadas, ablação de mapas e figuras | reanálise exploratória; produtividade híbrida R²=0,544, baseline=0,443; IC95% do ganho inclui zero | `artifacts/runs/2324_parcel131_only/` |
 | `multisafra` | 22/23 + 23/24 | Biomassa/Produtividade RS | oficial | `artifacts/archive/legacy/pipeline/multisafra/` |
 | `gan_2324_cv` | 23/24 | Projeção V→R por GAN | proof-of-mechanism | `artifacts/archive/legacy/pipeline/stage8_2324_gancv_produtividade/` |
 | `gan_fusion_2324` | 23/24 | Produtividade com GAN por fold | diagnóstico robusto | `artifacts/archive/legacy/pipeline/stage8_2324_ganfusion_cv/` |

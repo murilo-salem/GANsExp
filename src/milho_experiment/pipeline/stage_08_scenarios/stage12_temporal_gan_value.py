@@ -43,6 +43,7 @@ from milho_experiment.temporal import (
     TemporalRecord,
     assert_disjoint,
     build_records,
+    crop_records,
     expected_input_channels,
     load_record,
     paired_stratified_bootstrap_delta,
@@ -94,7 +95,7 @@ class _TemporalTorchDataset:
     """Dataset em memória; atributos GLCM são calculados uma vez por treino."""
 
     def __init__(self, records: Sequence[TemporalRecord], aux_names: Sequence[str],
-                 load_size: int, crop_size: int, seed: int):
+                 load_size: int, crop_size: int, seed: int, source_fn=None):
         import torch
         from torch.utils.data import Dataset
 
@@ -103,7 +104,7 @@ class _TemporalTorchDataset:
                 inner.rows = []
                 for record in records:
                     history, target = load_record(record)
-                    source = temporal_input(history, aux_names)
+                    source = source_fn(record) if source_fn is not None else temporal_input(history, aux_names)
                     inner.rows.append((torch.from_numpy(source).permute(2, 0, 1),
                                        torch.from_numpy(target).permute(2, 0, 1)))
                 inner.generator = torch.Generator().manual_seed(seed)
@@ -136,33 +137,56 @@ class _TemporalTorchDataset:
         self.dataset = DatasetImpl()
 
 
-def _new_generator(input_nc: int, device):
+def _new_generator(input_nc: int, device, architecture='pix2pix_unet', architecture_config=None):
+    if architecture != 'pix2pix_unet' or architecture_config:
+        from milho_experiment.modern_gans import make_generator
+        return make_generator(architecture, input_nc, architecture_config).to(device)
     from models.networks import define_G
     return define_G(input_nc, 3, 64, "unet_256", norm="batch").to(device)
 
 
 def train_gan(records: Sequence[TemporalRecord], aux_names: Sequence[str], *,
-              epochs: int, seed: int, batch_size: int, device, checkpoint: Path):
+              epochs: int, seed: int, batch_size: int, device, checkpoint: Path,
+              progress_callback=None, source_fn=None, gan_variant=None):
     """Treina ou restaura um Pix2Pix temporal para um fold/configuração."""
     import torch
     from models.networks import GANLoss, define_D
     from torch.utils.data import DataLoader
 
+    records = crop_records(records)
     if not records:
         raise ValueError("fold de treino da GAN vazio")
     _seed_everything(seed)
-    input_nc = expected_input_channels(records[0].history_stages, aux_names)
+    input_nc = (source_fn(records[0]).shape[-1] if source_fn is not None else
+                expected_input_channels(records[0].history_stages, aux_names))
     generator = _new_generator(input_nc, device)
     if checkpoint.is_file():
         payload = torch.load(checkpoint, map_location=device, weights_only=True)
+        if gan_variant is not None:
+            expected = gan_variant.manifest()
+            if (not isinstance(payload, dict) or payload.get("gan_variant") != expected or
+                    payload.get("epochs") != epochs or payload.get("seed") != seed or
+                    payload.get("train_fids") != sorted(record.fid for record in records)):
+                raise ValueError(f"Checkpoint de GAN incompatível com a variante: {checkpoint}")
         state = payload["state_dict"] if isinstance(payload, dict) and "state_dict" in payload else payload
         generator.load_state_dict(state)
         return generator.eval()
 
-    dataset = _TemporalTorchDataset(records, aux_names, 286, 256, seed).dataset
+    dataset = _TemporalTorchDataset(records, aux_names, 286, 256, seed, source_fn).dataset
     loader_generator = torch.Generator().manual_seed(seed)
     loader = DataLoader(dataset, batch_size=min(batch_size, len(dataset)), shuffle=True,
                         generator=loader_generator, num_workers=0)
+    if gan_variant is not None:
+        from milho_experiment.gan_variants import train_variant
+        generator, history, duration = train_variant(
+            generator, loader, gan_variant, input_nc, device, epochs, progress_callback)
+        checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"state_dict": generator.state_dict(), "input_nc": input_nc,
+                    "aux_names": list(aux_names), "epochs": epochs, "seed": seed,
+                    "train_fids": sorted(record.fid for record in records),
+                    "gan_variant": gan_variant.manifest(), "history": history,
+                    "duration_seconds": duration}, checkpoint)
+        return generator
     discriminator = define_D(input_nc + 3, 64, "basic", norm="batch").to(device)
     gan_loss = GANLoss("vanilla").to(device)
     l1_loss = torch.nn.L1Loss()
@@ -171,7 +195,7 @@ def train_gan(records: Sequence[TemporalRecord], aux_names: Sequence[str], *,
 
     generator.train()
     discriminator.train()
-    for _ in range(epochs):
+    for epoch in range(epochs):
         for source, target in loader:
             source, target = source.to(device), target.to(device)
             fake = generator(source)
@@ -189,21 +213,24 @@ def train_gan(records: Sequence[TemporalRecord], aux_names: Sequence[str], *,
                       100.0 * l1_loss(fake, target))
             loss_g.backward()
             opt_g.step()
+        if progress_callback is not None:
+            progress_callback(epoch + 1, epochs)
 
     checkpoint.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": generator.state_dict(), "input_nc": input_nc,
-                "aux_names": list(aux_names), "epochs": epochs, "seed": seed}, checkpoint)
+                "aux_names": list(aux_names), "epochs": epochs, "seed": seed,
+                "train_fids": sorted(record.fid for record in records)}, checkpoint)
     return generator.eval()
 
 
 def generate(generator, records: Sequence[TemporalRecord], aux_names: Sequence[str],
-             device) -> dict[int, np.ndarray]:
+             device, source_fn=None) -> dict[int, np.ndarray]:
     import torch
 
     result = {}
-    for record in records:
+    for record in crop_records(records):
         history, _ = load_record(record)
-        source = temporal_input(history, aux_names)
+        source = source_fn(record) if source_fn is not None else temporal_input(history, aux_names)
         tensor = torch.from_numpy(source * 2 - 1).permute(2, 0, 1)[None].to(device)
         with torch.no_grad():
             fake = generator(tensor)[0].permute(1, 2, 0).cpu().numpy()
@@ -226,16 +253,26 @@ def _glcm_feature_error(real: np.ndarray, fake: np.ndarray) -> float:
                           for key in keys]))
 
 
+def target_feature_vector(unit, member, target):
+    vector=_feature_vector(target)
+    policy=getattr(unit,'target_feature_policy',None)
+    if policy:
+        from milho_experiment.season_cire import corrected_vector
+        vector=corrected_vector(vector,target,fid=member.fid,stage=unit.target_stage,policy=policy)
+    return vector
+
+
 def feature_bundle(records: Sequence[TemporalRecord],
                    fakes: dict[int, np.ndarray]) -> dict[int, dict[str, np.ndarray]]:
     bundle = {}
     for record in records:
-        history, target = load_record(record)
-        history_features = np.concatenate([_feature_vector(image) for image in history])
+        vectors = []
+        for member in crop_records([record]):
+            history, target = load_record(member)
+            vectors.append({'H': np.concatenate([_feature_vector(image) for image in history]),
+                            'T': target_feature_vector(record,member,target), 'S': _feature_vector(fakes[member.fid])})
         bundle[record.fid] = {
-            "H": history_features,
-            "T": _feature_vector(target),
-            "S": _feature_vector(fakes[record.fid]),
+            kind: np.mean([v[kind] for v in vectors], axis=0) for kind in ('H', 'T', 'S')
         }
     return bundle
 

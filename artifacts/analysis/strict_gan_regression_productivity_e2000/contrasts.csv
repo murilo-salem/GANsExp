@@ -1,0 +1,7 @@
+arm,contrast,delta_r2,ci95_low,ci95_high
+legacy,hybrid_minus_real,0.1781480334092176,0.07773870092243221,0.3532847701187563
+strict,hybrid_minus_real,-2.9273074827430525,-11.009737766674828,0.18073892878551429
+historical_200_epochs,hybrid_minus_real,0.0185421728216074,-0.1077149111891369,0.141503792262902
+augment_real,strict_minus_legacy_matched_epochs,0.0,0.0,0.0
+augment_synthetic,strict_minus_legacy_matched_epochs,-6.525331023961008,-23.912143822181037,0.10150184079377025
+augment_hybrid,strict_minus_legacy_matched_epochs,-3.10545551615227,-11.350390461102126,0.01730408496233759

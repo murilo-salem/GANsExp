@@ -1,0 +1,47 @@
+{
+  "escolhas": "/home/murilo/Documentos/ABC/artifacts/runs/2324_parcel131_only/choices_multiscale.csv",
+  "predicoes": "/home/murilo/Documentos/ABC/artifacts/runs/2324_parcel131_only/oof_selected_multiscale.csv",
+  "mapas_auxiliares": "/home/murilo/Documentos/ABC/artifacts/runs/2324_parcel131_only/glcm_band_gan/figure6_data.csv",
+  "sementes": [
+    7,
+    11,
+    23
+  ],
+  "teste_externo_regressao": "imagem R5 real",
+  "correcao": {
+    "policy": {
+      "schema": 1,
+      "fid": 131,
+      "stage": "R5",
+      "kind": "T",
+      "attribute": "CIrededge",
+      "rule": "Exclude NDVI-selected pixels with nonfinite/nonpositive RedEdge or nonfinite NIR/CIrededge",
+      "other_parcels": "unchanged",
+      "synthetic_images": "unchanged",
+      "other_attributes": "unchanged",
+      "image_arrays": "unchanged"
+    },
+    "targets": [
+      "Biomassa",
+      "Produtividade"
+    ],
+    "seeds": [
+      7,
+      11,
+      23
+    ],
+    "variants": [
+      "baseline",
+      "robust",
+      "hinge",
+      "lsgan",
+      "multiscale_vanilla",
+      "multiscale_lsgan"
+    ],
+    "selection": "original staged strict inner-CV selection",
+    "status": "exploratory after external-error inspection",
+    "retrain_gan": false,
+    "all_24_parcels_retained": true
+  },
+  "observacao": "Figura 6 é experimento separado de ablação dos mapas; seleção de mapas ocorre dentro dos folds."
+}

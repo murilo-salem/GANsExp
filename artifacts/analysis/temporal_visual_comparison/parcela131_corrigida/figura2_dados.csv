@@ -1,0 +1,3 @@
+fid,block,variant,checkpoint,mae_red,mae_rededge,mae_nir
+1,1,hinge,/home/murilo/Documentos/ABC/artifacts/runs/2324_parcel131_only/variants/hinge/biomassa/features/blocks2-3-4_s7_e2000.pth,0.06326359510421753,0.12495361268520355,0.15196484327316284
+132,4,baseline,/home/murilo/Documentos/ABC/artifacts/runs/2324_parcel131_only/variants/baseline/biomassa/features/blocks1-2-3_s7_e2000.pth,0.045981403440237045,0.10715216398239136,0.13907694816589355

@@ -1,0 +1,15 @@
+[experiment]
+run_id = "2223_r5_replication"
+season = "2022_2023"
+target = "Biomassa+Produtividade"
+validation_unit = "bloco+dose"
+description = "Pacote R5 real/sintético/híbrido, seleção Pix2Pix, mapas e figuras 1–7; 48 recortes em 24 unidades"
+
+[inputs]
+source_stage4 = "{artifacts}/runs/2223_stage4_phenology/results"
+source_5band = "{artifacts}/archive/legacy/pipeline/band5_2223"
+source_table = "{data}/raw/safra_2022_2023/field/parametros_2223_normalizado.xlsx"
+
+[execution]
+module = "milho_experiment.season_2223"
+arguments = ["all", "--out", "{artifacts}/runs/2223_r5_replication"]

@@ -1,0 +1,11 @@
+{
+  "completed_utc": "2026-11-06T14:53:23.020143+00:00",
+  "epochs": 2000,
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "paired_baseline_identical": true,
+  "n_oof_rows": 432
+}

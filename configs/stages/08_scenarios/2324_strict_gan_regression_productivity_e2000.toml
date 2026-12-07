@@ -1,0 +1,20 @@
+[experiment]
+run_id = "2324_strict_gan_regression_productivity_e2000"
+season = "2023_2024"
+target = "Produtividade"
+validation_unit = "parcela"
+description = "Regressão antiga versus corrigida em Produtividade/R5, canais RRENIR fixos, GANs de 2000 épocas"
+
+[execution]
+module = "milho_experiment.pipeline.stage_08_scenarios.strict_gan_regression"
+arguments = [
+  "--stage4", "{artifacts}/archive/legacy/pipeline/stage4_2324",
+  "--table", "{data}/raw/safra_2023_2024/field/parametros_2324_normalizado.xlsx",
+  "--reference", "{artifacts}/runs/2324_temporal_gan_value/results",
+  "--out", "{artifacts}/runs/2324_strict_gan_regression_productivity_e2000/results",
+  "--target", "Produtividade",
+  "--reuse-gan-run", "{artifacts}/runs/2324_strict_gan_regression_e2000/results",
+  "--epochs", "2000",
+  "--seeds", "7", "11", "23",
+  "--n-jobs", "4",
+]

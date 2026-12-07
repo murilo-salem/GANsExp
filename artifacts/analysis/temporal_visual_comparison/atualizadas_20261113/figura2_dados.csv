@@ -1,0 +1,3 @@
+fid,block,variant,checkpoint,mae_red,mae_rededge,mae_nir
+1,1,lsgan,/home/murilo/Documentos/ABC/artifacts/runs/2324_pix2pix_ablation/lsgan/biomassa/features/blocks2-3-4_s7_e2000.pth,0.06818324327468872,0.1278919279575348,0.15290048718452454
+132,4,baseline,/home/murilo/Documentos/ABC/artifacts/runs/2324_strict_gan_regression_e2000/results/features/blocks1-2-3_s7_e2000.pth,0.04599159210920334,0.10715481638908386,0.13908474147319794

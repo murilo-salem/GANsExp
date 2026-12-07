@@ -1,0 +1,12 @@
+{
+  "escolhas": "/home/murilo/Documentos/ABC/artifacts/runs/2324_pix2pix_ablation/choices_multiscale.csv",
+  "predicoes": "/home/murilo/Documentos/ABC/artifacts/runs/2324_pix2pix_ablation/oof_selected_multiscale.csv",
+  "mapas_auxiliares": "/home/murilo/Documentos/ABC/artifacts/runs/2324_glcm_band_gan/results/figure6_data.csv",
+  "sementes": [
+    7,
+    11,
+    23
+  ],
+  "teste_externo_regressao": "imagem R5 real",
+  "observacao": "Figura 6 é experimento separado de ablação dos mapas; seleção de mapas ocorre dentro dos folds."
+}

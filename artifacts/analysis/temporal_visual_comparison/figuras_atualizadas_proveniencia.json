@@ -1,0 +1,15 @@
+{
+  "historico": "/home/murilo/Documentos/ABC/artifacts/analysis/temporal_visual_comparison/figura4_metricas.csv",
+  "resultados_estritos": {
+    "Biomassa": "/home/murilo/Documentos/ABC/artifacts/analysis/strict_gan_regression_e2000",
+    "Produtividade": "/home/murilo/Documentos/ABC/artifacts/analysis/strict_gan_regression_productivity_e2000"
+  },
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "teste_externo": "atributos da imagem real do estadio alvo",
+  "bootstrap": "10000 reamostragens pareadas por parcela dentro de bloco; sem retreino",
+  "script": "/home/murilo/Documentos/ABC/scripts/atualizar_figuras_temporais.py"
+}

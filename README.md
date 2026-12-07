@@ -6,6 +6,31 @@ O resultado central é consistente: textura extraída dos ortomosaicos prediz bi
 
 ## Estado científico atual
 
+**Reanálise R5 com máscara exclusiva da parcela 131 (13/11/2026):** os cinco pixels
+inválidos foram excluídos somente da média de CIrededge real dessa parcela.
+A regressão e a seleção entre as seis variantes GAN treinadas foram refeitas para
+os dois alvos. Biomassa: R² real **0,439**, híbrido **0,559**; produtividade:
+R² real **0,443**, híbrido **0,544**. O IC95% do ganho de produtividade inclui zero.
+Esta é uma reanálise exploratória; outras parcelas, sintéticos e imagens foram preservados.
+Consulte o [protocolo](docs/PARCEL131_CORRECTION.md) e o
+[relatório consolidado](artifacts/runs/2324_parcel131_only/RELATORIO.md).
+Os números históricos abaixo pertencem aos respectivos experimentos originais.
+
+A [ablação de GANs modernas](docs/MODERN_GAN_ABLATION.md) compara Pix2Pix e
+AnyIR-GAN, incluindo MambaIRv2-GAN somente quando seu preflight for viável.
+Ela usa épocas equivalentes, três sementes e limite global de seis horas;
+o status e, depois de completos, os resultados aparecem em uma seção própria
+do `Notebook_GANs.ipynb`. Essa execução não substitui a reanálise anterior.
+
+A [ablação de quatro geradores](docs/GENERATOR_ABLATION_E2000.md) compara
+U-Net, ResNet-6, Restormer e MambaIRv2 com PatchGAN e perdas fixos, 2.000 épocas
+e três sementes, em fila retomável independente dos resultados anteriores.
+
+A [replicação R5 na safra 2022/23](docs/SEASON_2223_R5_REPLICATION.md) reproduz
+o pacote real/sintético/híbrido e as figuras 1–7 com histórico V8+V11+V18+R2,
+agregando os 48 recortes em 24 unidades bloco+dose. O acompanhamento fica no
+`Notebook_GANs_2223.ipynb`; resultados finais exigem a conclusão da execução.
+
 A unidade independente de validação é a **parcela**. Estágios repetidos, pares fenológicos e amostras da mesma parcela ficam juntos em treino ou teste. O protocolo padrão é `GroupKFold` por parcela; preditores físicos co-medidos não são apresentados como sensoriamento remoto puro.
 
 | Linha de evidência | Resultado-chave | Interpretação |

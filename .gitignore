@@ -21,6 +21,8 @@ __pycache__/
 venv/
 env/
 .venv-*/
+/.venv_gan_ablation/
+/.venv_generator_ablation/
 *.venv/
 
 # Runtime state and external framework checkout

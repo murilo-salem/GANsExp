@@ -1,0 +1,14 @@
+{
+  "anyir": {
+    "repository": "https://github.com/Amazingren/AnyIR",
+    "commit": "403a4779d85a2f4f5395e540b3d71d11c0630075",
+    "path": "net/anyir.py",
+    "sha256": "24b02caea95c1b0e29aa94fcd43af84b3f7deb47d0b7f19b97e1aa448d59d841"
+  },
+  "mambairv2": {
+    "repository": "https://github.com/csguoh/MambaIR",
+    "commit": "33d7b3460c4665229334cc8de38c7f4c766ed3be",
+    "path": "basicsr/archs/mambairv2_arch.py",
+    "sha256": "89123f88ed2bcd343dcb64515453046eeec92321d4ebc727d99bbf7ad7f1051c"
+  }
+}

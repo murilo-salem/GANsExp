@@ -1,0 +1,87 @@
+target,attribute,category,delta_mse,selection_frequency,delta_r2
+Biomassa,CIrededge,Índice de vegetação,228957.22783988496,0.16666666666666666,0.009218225331871723
+Biomassa,NDRE,Índice de vegetação,4503405.458822561,1.0,0.18131511580511803
+Biomassa,NDVI,Índice de vegetação,2072377.23135441,1.0,0.08343759431182939
+Biomassa,SAVI,Índice de vegetação,522123.3952676035,0.9166666666666666,0.021021616806020084
+Biomassa,glcm_asm,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_cluster_prominence,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_cluster_shade,Textura GLCM,61500.53601812109,0.75,0.0024761209960246257
+Biomassa,glcm_contrast,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_correlation,Textura GLCM,82296.44125349767,0.08333333333333333,0.003313401138907965
+Biomassa,glcm_diff_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_dissimilarity,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_homogeneity,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_idm,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_imc1,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_imc2,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_inertia,Textura GLCM,104118.31419319967,0.08333333333333333,0.004191988566872118
+Biomassa,glcm_mcc,Textura GLCM,193484.520737055,0.3333333333333333,0.007790031034227411
+Biomassa,glcm_sum_average,Textura GLCM,-28719.900170907855,0.3333333333333333,-0.0011563142766099226
+Biomassa,glcm_sum_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcm_sum_variance,Textura GLCM,-15054.303432125633,0.3333333333333333,-0.0006061130393697452
+Biomassa,glcm_variance,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw3_asm,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw3_contrast,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw3_correlation,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw3_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw3_homogeneity,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw5_asm,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw5_contrast,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw5_correlation,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw5_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw5_homogeneity,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw7_asm,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw7_contrast,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw7_correlation,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw7_entropy,Textura GLCM,0.0,0.0,0.0
+Biomassa,glcmw7_homogeneity,Textura GLCM,0.0,0.0,0.0
+Biomassa,n_veg_pixels,Estrutura vegetal,0.0,0.0,0.0
+Biomassa,spec_mean,Resumo espectral R/RE/NIR,0.0,0.0,0.0
+Biomassa,spec_p10,Resumo espectral R/RE/NIR,422741.28649173677,0.8333333333333334,0.01702031629545837
+Biomassa,spec_p50,Resumo espectral R/RE/NIR,4008.1496921163985,0.08333333333333333,0.0001613752375253243
+Biomassa,spec_p90,Resumo espectral R/RE/NIR,0.0,0.0,0.0
+Biomassa,spec_std,Resumo espectral R/RE/NIR,-396.99753139835474,0.08333333333333333,-1.5983826914545385e-05
+Produtividade,CIrededge,Índice de vegetação,-6505009.217344244,0.25,-1.6264829807705496
+Produtividade,NDRE,Índice de vegetação,657282.9699207708,1.0,0.16434405062425303
+Produtividade,NDVI,Índice de vegetação,419743.162252392,1.0,0.10495067522395463
+Produtividade,SAVI,Índice de vegetação,-1649477.7258609154,1.0,-0.412427924178745
+Produtividade,glcm_asm,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_cluster_prominence,Textura GLCM,-10810.744217059122,0.08333333333333333,-0.002703069417892231
+Produtividade,glcm_cluster_shade,Textura GLCM,-2545306.471049694,1.0,-0.6364168777761767
+Produtividade,glcm_contrast,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_correlation,Textura GLCM,2663.6120326950777,0.08333333333333333,0.0006659974634629218
+Produtividade,glcm_diff_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_dissimilarity,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_homogeneity,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_idm,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_imc1,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_imc2,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_inertia,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_mcc,Textura GLCM,-2249390.654800031,0.3333333333333333,-0.5624274301382531
+Produtividade,glcm_sum_average,Textura GLCM,397543.4011546907,0.3333333333333333,0.09939994771594278
+Produtividade,glcm_sum_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcm_sum_variance,Textura GLCM,206591.3704687388,0.6666666666666666,0.05165516862690177
+Produtividade,glcm_variance,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw3_asm,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw3_contrast,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw3_correlation,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw3_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw3_homogeneity,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw5_asm,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw5_contrast,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw5_correlation,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw5_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw5_homogeneity,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw7_asm,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw7_contrast,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw7_correlation,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw7_entropy,Textura GLCM,0.0,0.0,0.0
+Produtividade,glcmw7_homogeneity,Textura GLCM,0.0,0.0,0.0
+Produtividade,n_veg_pixels,Estrutura vegetal,33231.671577120134,0.16666666666666666,0.008309096334349121
+Produtividade,spec_mean,Resumo espectral R/RE/NIR,0.0,0.0,0.0
+Produtividade,spec_p10,Resumo espectral R/RE/NIR,15695.155282162596,0.9166666666666666,0.003924345391997855
+Produtividade,spec_p50,Resumo espectral R/RE/NIR,3482.829355459699,0.08333333333333333,0.0008708308447095449
+Produtividade,spec_p90,Resumo espectral R/RE/NIR,0.0,0.0,0.0
+Produtividade,spec_std,Resumo espectral R/RE/NIR,17429.99303296666,0.3333333333333333,0.004358116349394448

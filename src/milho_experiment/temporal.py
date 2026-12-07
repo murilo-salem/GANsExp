@@ -6,7 +6,7 @@ orquestrador da etapa 08 de cenários temporais.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -44,6 +44,9 @@ class TemporalRecord:
     target_path: Path
     biomass: float
     productivity: float
+    members: tuple[TemporalRecord, ...] = ()
+    target_feature_policy: str | None = None
+    chlorophyll: float = float('nan')
 
     def target(self, name: str) -> float:
         key = name.strip().lower()
@@ -51,11 +54,13 @@ class TemporalRecord:
             return self.biomass
         if key == "produtividade":
             return self.productivity
+        if key in {"chl_total", "clorofila"}:
+            return self.chlorophyll
         raise ValueError(f"alvo desconhecido: {name!r}")
 
 
 def build_records(stage4: str | Path, table: str | Path,
-                  target_stage: str) -> list[TemporalRecord]:
+                  target_stage: str, *, history_stages: Sequence[str] | None = None) -> list[TemporalRecord]:
     """Monta uma amostra por parcela e exige Y do estágio correto.
 
     A tabela de campo é indexada por ``(Estagio, Bloco, Dose_N)``. Isso evita
@@ -66,7 +71,10 @@ def build_records(stage4: str | Path, table: str | Path,
     target_stage = target_stage.upper()
     if target_stage not in HORIZONS:
         raise ValueError(f"horizonte inválido: {target_stage!r}; válidos: {tuple(HORIZONS)}")
-    history_stages, expected_target = HORIZONS[target_stage]
+    default_history, expected_target = HORIZONS[target_stage]
+    history_stages = tuple(history_stages) if history_stages is not None else default_history
+    if not history_stages or target_stage in history_stages or len(set(history_stages)) != len(history_stages):
+        raise ValueError('histórico deve ser único, não vazio e excluir o estágio alvo')
     assert target_stage == expected_target
 
     manifest = pd.read_csv(stage4 / "manifest.csv")
@@ -132,10 +140,38 @@ def build_records(stage4: str | Path, table: str | Path,
             target_path=paths[-1],
             biomass=biomass,
             productivity=productivity,
+            chlorophyll=float(getattr(yrow, 'CHL_total', float('nan'))),
         ))
     if not records:
         raise RuntimeError(f"nenhuma parcela completa para o horizonte {target_stage}")
     return records
+
+
+def crop_records(records: Sequence[TemporalRecord]) -> list[TemporalRecord]:
+    """Expand field units for image training, keeping regression units separate."""
+    return [member for record in records for member in (getattr(record, 'members', ()) or (record,))]
+
+
+def build_season_records(stage4, table, target_stage='R5', *, season='2324'):
+    if str(season) == '2324':
+        return build_records(stage4, table, target_stage)
+    if str(season) != '2223':
+        raise ValueError(f'Safra não suportada: {season}')
+    records = build_records(stage4, table, target_stage, history_stages=('V8', 'V11', 'V18', 'R2'))
+    groups = {}
+    for record in records:
+        groups.setdefault((record.block, _dose_key(record.dose_n)), []).append(record)
+    result = []
+    for key, values in sorted(groups.items()):
+        members = tuple(sorted(values, key=lambda r: r.fid))
+        if len(members) != 2:
+            raise ValueError(f'Esperados dois recortes por unidade bloco+dose: {key}')
+        if len({(r.biomass, r.productivity, r.history_stages) for r in members}) != 1:
+            raise ValueError(f'Alvos/históricos divergentes na unidade {key}')
+        result.append(replace(members[0], members=members, target_feature_policy='2223_real_r5_cire'))
+    if len(result) != 24 or pd.Series([r.block for r in result]).value_counts().to_dict() != {1:6, 2:6, 3:6, 4:6}:
+        raise ValueError('Safra 22/23 requer 24 unidades de campo, quatro blocos de seis')
+    return sorted(result, key=lambda r: r.fid)
 
 
 def load_record(record: TemporalRecord) -> tuple[tuple[np.ndarray, ...], np.ndarray]:
