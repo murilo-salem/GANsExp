@@ -2,8 +2,8 @@
 
 Figuras 1–7 nas subpastas PNG/, PDF/ e SVG/. Somente inferência de checkpoints existentes e reconstrução dos regressores salvos; sem novos treinos ou buscas.
 
-2022/23 · CIrededge real R5 corrigido nos recortes 2, 12 e 13 · dois recortes por unidade bloco+dose.
-Reanálise exploratória · políticas de cada execução preservadas · sintéticos preservados.
+2022/23 · Real R5 CIrededge corrected in crops 2, 12 and 13 · two image crops per block × N-rate unit.
+Exploratory reanalysis · original correction policies retained · synthetic images unchanged.
 
 Clorofila: resultados finais de chlorophyll_r5_fresh. Biomassa/produtividade: pacote consolidado de cada safra. As métricas dos três cenários e o bootstrap foram conferidos contra os arquivos originais.
 

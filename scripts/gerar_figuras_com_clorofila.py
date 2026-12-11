@@ -28,13 +28,15 @@ from milho_experiment.pipeline.stage_08_scenarios import stage12_temporal_gan_va
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT/'artifacts/analysis/temporal_visual_comparison/com_clorofila'
 TARGETS = ('Biomassa', 'Produtividade', 'CHL_total')
-LABELS = {'Biomassa': 'Biomassa', 'Produtividade': 'Produtividade', 'CHL_total': 'Clorofila total'}
+LABELS = {'Biomassa': 'Biomass', 'Produtividade': 'Grain yield', 'CHL_total': 'Total chlorophyll'}
 SCENARIOS = ('augment_real', 'augment_synthetic', 'augment_hybrid')
-SC_LABELS = ('Real', 'Sintético', 'Real + sintético')
+SC_LABELS = ('Real', 'Synthetic', 'Real + synthetic')
 COLORS = ('#4c78a8', '#e7a33e', '#168a72')
 SEEDS = (7, 11, 23)
 NAMES = sorted(temporal.parcel_features(np.ones((16, 16, 3), np.float32)))
 ATTRS = ('NDVI', 'NDRE', 'SAVI', 'CIrededge', 'glcm_correlation', 'glcm_homogeneity')
+CATEGORY_LABELS = {'Textura GLCM': 'GLCM texture', 'Índice de vegetação': 'Vegetation index',
+                   'Resumo espectral': 'Spectral summary', 'Estrutura vegetal': 'Vegetation structure'}
 TITLES = ('temporal', 'reconstrucao', 'atributos', 'cenarios', 'ganho', 'mapas_auxiliares', 'importancia_atributos')
 
 
@@ -51,6 +53,7 @@ class Package:
         self.season, self.out, self.device = season, output/season, torch.device(device)
         self.out.mkdir(parents=True, exist_ok=True)
         self.files, self.checkpoints, self.cache, self.map_missing = set(), [], {}, []
+        self.figure_texts = {}
         table = ROOT/f'data/raw/safra_20{season[:2]}_20{season[2:]}/field/parametros_{season}_normalizado.xlsx'
         stage = ROOT/('artifacts/archive/legacy/pipeline/stage4_2324' if season == '2324' else 'artifacts/runs/2223_stage4_phenology/results')
         records = build_season_records(stage, table, season=season)
@@ -76,9 +79,9 @@ class Package:
             saved = self.summary.query('target == @t and scenario == @scenario').iloc[0]
             actual = [r2_score(frame.y,frame.prediction), mean_squared_error(frame.y,frame.prediction)**.5, mean_absolute_error(frame.y,frame.prediction)]
             np.testing.assert_allclose(actual, saved[['r2','rmse','mae']].astype(float), rtol=1e-9, atol=1e-8)
-        self.note = ('2023/24 · CIrededge real: biomassa/produtividade, parcela 131; clorofila, parcelas 130 e 131.' if season == '2324'
-                     else '2022/23 · CIrededge real R5 corrigido nos recortes 2, 12 e 13 · dois recortes por unidade bloco+dose.')
-        self.note += '\nReanálise exploratória · políticas de cada execução preservadas · sintéticos preservados.'
+        self.note = ('2023/24 · Real CIrededge: biomass/yield, plot 131; chlorophyll, plots 130 and 131.' if season == '2324'
+                     else '2022/23 · Real R5 CIrededge corrected in crops 2, 12 and 13 · two image crops per block × N-rate unit.')
+        self.note += '\nExploratory reanalysis · original correction policies retained · synthetic images unchanged.'
         self.summary.to_csv(self.out/'resumo_resultados.csv', index=False)
         self.ensemble.to_csv(self.out/'predicoes_ensemble.csv', index=False)
 
@@ -119,11 +122,13 @@ class Package:
         return arrays[f'{fid}_{kind}'].copy()
 
     def save(self, fig, number):
-        fig.suptitle(f"Figura {number} · {['Histórico fenológico e geração de R5','Reconstrução espectral de R5','Concordância dos atributos','Desempenho preditivo','Ganho pareado: híbrido − real','Ablação dos mapas auxiliares','Importância dos atributos'][number-1]} · {'2023/24' if self.season == '2324' else '2022/23'}", weight='bold', fontsize=14)
+        fig.suptitle(f"Figure {number} · {['Phenological history and R5 generation','R5 spectral reconstruction','Real–synthetic feature agreement','Predictive performance','Paired gain: hybrid − real','Auxiliary-map ablation','Feature importance'][number-1]} · {'2023/24' if self.season == '2324' else '2022/23'}", weight='bold', fontsize=14)
         fig.text(.5, -.015, self.note, ha='center', va='top', fontsize=8)
         for ext in ('png','pdf','svg'):
             (self.out/ext.upper()).mkdir(exist_ok=True)
             fig.savefig(self.out/ext.upper()/f'figura{number}_{TITLES[number-1]}.{ext}', dpi=180, bbox_inches='tight')
+        from matplotlib.text import Text
+        self.figure_texts[str(number)] = [item.get_text() for item in fig.findobj(Text) if item.get_text()]
         plt.close(fig)
         print(self.season, 'figura', number, 'concluída', flush=True)
 
@@ -161,10 +166,10 @@ class Package:
             lo,hi = np.percentile(stack,[2,98],axis=0)
             for j,img in enumerate([*h,real,fake]):
                 axes[i,j].imshow(rgb(img,lo,hi));axes[i,j].set_xticks([]);axes[i,j].set_yticks([])
-            axes[i,0].set_ylabel(f'{LABELS[t]}\nParcela {r.fid} · bloco {r.block}',fontsize=9)
+            axes[i,0].set_ylabel(f'{LABELS[t]}\nPlot {r.fid} · block {r.block}',fontsize=9)
             axes[i,-1].text(.02,.03,variant,transform=axes[i,-1].transAxes,color='white',fontsize=8,bbox=dict(facecolor='black',alpha=.7))
-        for ax,title in zip(axes[0],[f'{s} real' for s in samples[0][1].history_stages]+['R5 real','R5 sintético']):ax.set_title(title)
-        fig.supxlabel('Semente 7 · falsa-cor NIR/Red/RedEdge · escala comum por exemplo · GAN exclui o bloco avaliado\n2022/23: recorte representativo; métricas agronômicas agregam os dois recortes.',fontsize=9)
+        for ax,title in zip(axes[0],[f'{s} real' for s in samples[0][1].history_stages]+['R5 real','R5 synthetic']):ax.set_title(title)
+        fig.supxlabel('Seed 7 · false color: NIR/Red/RedEdge · common scale per example · held-out block excluded from GAN training\n2022/23: representative image crop; agronomic metrics aggregate both crops.',fontsize=9)
         self.save(fig,1)
         fig, axes = plt.subplots(6,5,figsize=(16,17),layout='constrained'); rows=[]
         for i,(t,r,h,real,fake,mask,variant) in enumerate(samples):
@@ -173,10 +178,10 @@ class Package:
             error=np.abs(real-fake);error[~mask]=np.nan
             for b in range(3):im=axes[i,b+2].imshow(error[...,b],vmin=0,vmax=.5,cmap='magma')
             for ax in axes[i]:ax.set_xticks([]);ax.set_yticks([])
-            axes[i,0].set_ylabel(f'{LABELS[t]}\nParcela {r.fid} · {variant}',fontsize=9)
+            axes[i,0].set_ylabel(f'{LABELS[t]}\nPlot {r.fid} · {variant}',fontsize=9)
             rows.append(dict(target=t,fid=r.fid,block=r.block,variant=variant,**{f'mae_{b}':float(np.nanmean(error[...,j])) for j,b in enumerate(['red','rededge','nir'])}))
-        for ax,title in zip(axes[0],['R5 real','R5 sintético','Erro Red','Erro RedEdge','Erro NIR']):ax.set_title(title)
-        fig.colorbar(im,ax=axes[:,2:].ravel().tolist(),shrink=.5,label='Erro absoluto normalizado')
+        for ax,title in zip(axes[0],['R5 real','R5 synthetic','Red error','RedEdge error','NIR error']):ax.set_title(title)
+        fig.colorbar(im,ax=axes[:,2:].ravel().tolist(),shrink=.5,label='Absolute error (normalized)')
         self.save(fig,2);pd.DataFrame(rows).to_csv(self.out/'figura2_dados.csv',index=False)
 
     def attributes(self):
@@ -198,16 +203,16 @@ class Package:
                 ax=axes[i,j];d=pairs.query('target == @t and attribute == @attr')
                 assert len(d)==len(self.records[t])
                 for b in range(1,5):
-                    q=d[d.block==b];ax.scatter(q.real,q.synthetic,s=16,label=f'Bloco {b}',alpha=.8)
+                    q=d[d.block==b];ax.scatter(q.real,q.synthetic,s=16,label=f'Block {b}',alpha=.8)
                 lo=min(d.real.min(),d.synthetic.min());hi=max(d.real.max(),d.synthetic.max());pad=max((hi-lo)*.06,1e-5)
                 ax.plot([lo-pad,hi+pad],[lo-pad,hi+pad],'--',color='gray');ax.set_xlim(lo-pad,hi+pad);ax.set_ylim(lo-pad,hi+pad)
                 if attr=='CIrededge':ax.set_xscale('symlog',linthresh=1);ax.set_yscale('symlog',linthresh=1)
                 r=float(np.corrcoef(d.real,d.synthetic)[0,1]);mae=float(abs(d.real-d.synthetic).mean())
-                ax.set_title(f'{LABELS[t]} · {attr}',fontsize=9);ax.set_xlabel('Real');ax.set_ylabel('Sintético')
+                ax.set_title(f'{LABELS[t]} · {attr}',fontsize=9);ax.set_xlabel('Real');ax.set_ylabel('Synthetic')
                 ax.text(.03,.97,f'r={r:.2f}\nMAE={mae:.3f}\nn={len(d)}',transform=ax.transAxes,va='top',fontsize=8,bbox=dict(facecolor='white',alpha=.8,edgecolor='none'))
                 metrics.append(dict(target=t,attribute=attr,n=len(d),pearson_r=r,mae=mae))
         fig.legend(*axes[0,0].get_legend_handles_labels(),loc='lower center',bbox_to_anchor=(.5,-.09),ncol=4,frameon=False)
-        fig.supxlabel('Média de três sementes · variantes selecionadas por alvo · CIrededge em symlog; métricas na escala original',fontsize=9)
+        fig.supxlabel('Mean across three seeds · variants selected separately for each target · CIrededge: symlog axes; metrics on original scale',fontsize=9)
         self.save(fig,3);pd.DataFrame(metrics).to_csv(self.out/'figura3_metricas.csv',index=False)
 
     def performance(self):
@@ -216,11 +221,11 @@ class Package:
             data=self.summary[self.summary.target==t].set_index('scenario')
             for j,metric in enumerate(['r2','rmse','mae']):
                 ax=axes[i,j];values=[data.loc[s,metric] for s in SCENARIOS]
-                bars=ax.bar(['Real','Sintético','Real +\nsintético'],values,color=COLORS)
+                bars=ax.bar(['Real','Synthetic','Real +\nsynthetic'],values,color=COLORS)
                 ax.bar_label(bars,fmt='%.3f' if metric=='r2' else '%.2f',padding=3,fontsize=9)
                 ax.margins(y=.18);ax.axhline(0,color='gray',lw=.7);ax.grid(axis='y',alpha=.2);ax.set_axisbelow(True)
                 ax.set_title(f'{LABELS[t]} · {metric.upper() if metric != "r2" else "R²"} · n={len(self.records[t])}')
-        fig.supxlabel('Teste externo com R5 real em todos os cenários · métricas das predições médias de três sementes\nRMSE/MAE nas unidades originais de cada alvo; alturas entre alvos não são comparáveis.',fontsize=9)
+        fig.supxlabel('Held-out test uses real R5 in every scenario · metrics of mean predictions across three seeds\nRMSE/MAE use each target’s original units; bar heights are not comparable across targets.',fontsize=9)
         self.save(fig,4);self.summary.to_csv(self.out/'figura4_dados.csv',index=False)
         fig,axes=plt.subplots(1,3,figsize=(15,5.5),layout='constrained');rows=[]
         for ax,t in zip(axes,TARGETS):
@@ -237,10 +242,10 @@ class Package:
             for b in range(1,5):
                 q=d[d.outer_block==b];ax.scatter(b+rng.uniform(-.12,.12,len(q)),q.contribuicao,s=25)
             ax.errorbar(5,s.r2,yerr=[[s.r2-s.ci95_low],[s.ci95_high-s.r2]],fmt='D',color='black',capsize=5)
-            ax.axhline(0,color='gray');ax.set_xticks([1,2,3,4,5],['1','2','3','4','ΔR²\nIC95%'])
-            ax.set_title(f'{LABELS[t]} · n={n}');ax.set_ylabel('Contribuição escalada ao ΔR²')
-            ax.text(.02,.97,f'ΔR²={s.r2:+.3f}\nIC95% [{s.ci95_low:+.3f}; {s.ci95_high:+.3f}]',transform=ax.transAxes,va='top',fontsize=9)
-        fig.supxlabel('Bootstrap pareado de unidades dentro dos blocos · 10.000 reamostragens, sem retreino\nContribuições individuais não são R² por parcela; IC que inclui zero não confirma ganho.',fontsize=9)
+            ax.axhline(0,color='gray');ax.set_xticks([1,2,3,4,5],['1','2','3','4','ΔR²\n95% CI'])
+            ax.set_title(f'{LABELS[t]} · n={n}');ax.set_ylabel('Scaled contribution to ΔR²')
+            ax.text(.02,.97,f'ΔR²={s.r2:+.3f}\n95% CI [{s.ci95_low:+.3f}; {s.ci95_high:+.3f}]',transform=ax.transAxes,va='top',fontsize=9)
+        fig.supxlabel('Paired bootstrap of field units within blocks · 10,000 resamples, without refitting\nIndividual contributions are not plot-level R²; a CI including zero does not establish a gain.',fontsize=9)
         self.save(fig,5);pd.concat(rows).to_csv(self.out/'figura5_dados.csv',index=False)
 
     def maps(self):
@@ -258,11 +263,11 @@ class Package:
             for j,metric in enumerate(['r2','ssim']):
                 ax=axes[i,j];ax.set_title(f'{LABELS[t]} · {"R²" if metric=="r2" else "SSIM"}')
                 if t in self.map_missing:
-                    ax.text(.5,.5,'RESULTADO INDISPONÍVEL\nAblação de mapas não concluída',ha='center',va='center',transform=ax.transAxes,color='#64748b');ax.set_xticks([]);ax.set_yticks([]);continue
-                q=data[data.target==t].set_index('arm');bars=ax.bar(['Sem mapas','Com mapas'],[q.loc[a,metric] for a in ['sem_mapas','com_mapas']],color=['#64748b','#0f766e'])
+                    ax.text(.5,.5,'RESULT UNAVAILABLE\nMap ablation not completed',ha='center',va='center',transform=ax.transAxes,color='#64748b');ax.set_xticks([]);ax.set_yticks([]);continue
+                q=data[data.target==t].set_index('arm');bars=ax.bar(['Without maps','With maps'],[q.loc[a,metric] for a in ['sem_mapas','com_mapas']],color=['#64748b','#0f766e'])
                 ax.bar_label(bars,fmt='%.3f',padding=3);ax.margins(y=.18);ax.set_ylabel(metric.upper());ax.grid(axis='y',alpha=.2);ax.set_axisbelow(True)
                 ax.set_xlabel(f'n={len(self.records[t])}')
-        fig.supxlabel('Experimento separado: ExtraTrees fixo, treino híbrido e teste real · sem IC para a diferença\nSSIM avalia imagem; R² avalia predição agronômica.',fontsize=9)
+        fig.supxlabel('Separate experiment: fixed ExtraTrees, hybrid training and real test data · no CI for the difference\nSSIM evaluates images; R² evaluates agronomic prediction.',fontsize=9)
         self.save(fig,6)
 
     def importance(self):
@@ -307,10 +312,10 @@ class Package:
         for ax,t in zip(axes,TARGETS):
             part=summary[summary.target==t].nlargest(12,'delta_r2').sort_values('delta_r2')
             ax.barh(part.attribute,part.delta_r2,color=[palette[c] for c in part.category]);ax.axvline(0,color='gray',lw=.8)
-            ax.set_title(f'{LABELS[t]} · n={len(self.records[t])}');ax.set_xlabel('Queda média normalizada de desempenho (ΔMSE / Var(Y))');ax.grid(axis='x',alpha=.2);ax.set_axisbelow(True)
+            ax.set_title(f'{LABELS[t]} · n={len(self.records[t])}');ax.set_xlabel('Mean normalized performance decrease (ΔMSE / Var(Y))');ax.grid(axis='x',alpha=.2);ax.set_axisbelow(True)
         from matplotlib.patches import Patch
-        fig.legend(handles=[Patch(color=color,label=label) for label,color in palette.items()],loc='lower center',bbox_to_anchor=(.5,-.10),ncol=4,frameon=False)
-        fig.supxlabel('Treino híbrido, teste real · 4 blocos × 3 sementes · 10 permutações por atributo selecionado\nImportância descritiva, sem interpretação causal; atributos correlacionados compartilham sinal.',fontsize=9)
+        fig.legend(handles=[Patch(color=color,label=CATEGORY_LABELS[label]) for label,color in palette.items()],loc='lower center',bbox_to_anchor=(.5,-.10),ncol=4,frameon=False)
+        fig.supxlabel('Hybrid training, real test data · 4 blocks × 3 seeds · 10 permutations per selected feature\nDescriptive importance, not causal effects; correlated features share predictive signal.',fontsize=9)
         self.save(fig,7)
 
     def finish(self):
@@ -318,6 +323,7 @@ class Package:
         assert all(p.is_file() for p in outputs)
         manifest=dict(season=self.season,targets=list(TARGETS),n_units={t:len(r) for t,r in self.records.items()},seeds=list(SEEDS),epochs=2000,
                       external_test='Real R5 in all regression scenarios',correction_note=self.note,gan_training=False,
+                      figure_language='en',figure_texts=self.figure_texts,
                       missing_map_targets=self.map_missing,checkpoints=self.checkpoints,
                       inputs={str(p.relative_to(ROOT)):digest(p) for p in sorted(self.files)},
                       outputs={str(p.relative_to(self.out)):digest(p) for p in outputs},completed_utc=datetime.now(timezone.utc).isoformat())
@@ -347,6 +353,7 @@ def main():
         if 7 in args.figures: package.importance()
         if (package.out/'proveniencia.json').exists():
             previous=read_json(package.out/'proveniencia.json')
+            package.figure_texts={**previous.get('figure_texts',{}),**package.figure_texts}
             if not package.checkpoints: package.checkpoints=previous['checkpoints']
             package.files.update(ROOT/p for p in previous['inputs'])
         package.finish()

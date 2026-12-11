@@ -2,8 +2,8 @@
 
 Figuras 1–7 nas subpastas PNG/, PDF/ e SVG/. Somente inferência de checkpoints existentes e reconstrução dos regressores salvos; sem novos treinos ou buscas.
 
-2023/24 · CIrededge real: biomassa/produtividade, parcela 131; clorofila, parcelas 130 e 131.
-Reanálise exploratória · políticas de cada execução preservadas · sintéticos preservados.
+2023/24 · Real CIrededge: biomass/yield, plot 131; chlorophyll, plots 130 and 131.
+Exploratory reanalysis · original correction policies retained · synthetic images unchanged.
 
 Clorofila: resultados finais de chlorophyll_r5_fresh. Biomassa/produtividade: pacote consolidado de cada safra. As métricas dos três cenários e o bootstrap foram conferidos contra os arquivos originais.
 

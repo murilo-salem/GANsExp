@@ -8,6 +8,7 @@ models
 # Resultados reproduzíveis; manter apenas documentação e manifests selecionados no Git
 artifacts/runs/
 artifacts/archive/
+artifacts/reproductions/
 
 # Python
 __pycache__/

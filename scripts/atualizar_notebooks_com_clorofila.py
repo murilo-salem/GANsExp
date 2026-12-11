@@ -15,9 +15,9 @@ from IPython.display import Image, Markdown
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT/'artifacts/analysis/temporal_visual_comparison/com_clorofila'
 MARKER = 'gans_com_clorofila_v1'
-TITLES = ['Histórico fenológico e geração de R5', 'Reconstrução espectral de R5',
-          'Concordância dos atributos', 'Desempenho preditivo', 'Ganho pareado: híbrido − real',
-          'Ablação dos mapas auxiliares', 'Importância dos atributos']
+TITLES = ['Phenological history and R5 generation', 'R5 spectral reconstruction',
+          'Real–synthetic feature agreement', 'Predictive performance', 'Paired gain: hybrid − real',
+          'Auxiliary-map ablation', 'Feature importance']
 NAMES = ['temporal','reconstrucao','atributos','cenarios','ganho','mapas_auxiliares','importancia_atributos']
 
 
@@ -75,7 +75,7 @@ display(pd.read_csv(FIG3_DIR/'resumo_resultados.csv').rename(columns={{'target':
 display(Markdown((FIG3_DIR/'LEIA_ME.md').read_text()))
 ''', env))
         for i,(title,name) in enumerate(zip(TITLES,NAMES),1):
-            cells.append(nb.v4.new_markdown_cell(f'### Figura {i} — {title}'))
+            cells.append(nb.v4.new_markdown_cell(f'### Figure {i} — {title}'))
             cells.append(code(f"display(Image(filename=str(FIG3_DIR/'PNG'/'figura{i}_{name}.png')))\n",env))
     for cell in cells:
         cell.metadata[MARKER] = True

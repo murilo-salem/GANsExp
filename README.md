@@ -108,6 +108,30 @@ O catálogo com fontes de verdade e estados está em [docs/EXPERIMENT_CATALOG.md
 - Clorofila, N e outras co-medidas de campo são tetos híbridos de referência, não preditores de sensoriamento remoto puro.
 - O histórico contém resultados antigos mais otimistas. Os números a serem citados são os de `RESULTS_STATUS.md`, não métricas legadas isoladas.
 
+## Notebook final das GANs
+
+O [Notebook_Pipeline_Final.ipynb](Notebook_Pipeline_Final.ipynb) centraliza os
+experimentos R5 de biomassa, produtividade e clorofila nas safras 2022/23 e
+2023/24, a seleção de variantes/perdas/multiscale, os mapas auxiliares e as
+ablações de arquiteturas. Execute as células em ordem com o kernel `.venv`.
+
+- `consult`: verifica medições, predições, métricas e bootstrap; exporta resultados existentes.
+- `recalculate`: reconstrói os 216 regressores principais com parâmetros salvos e refaz as figuras, sem novos treinos de GAN.
+- `retrain`: executa treinamento e seleção em um workspace isolado, com logs e retomada por etapa.
+
+As exportações ficam em `artifacts/reproductions/<RUN_ID>/<MODO>/`, com um ZIP
+separado. O padrão usa recortes congelados; a opção `input_policy=raw` refaz a
+preparação dos ortomosaicos em um novo retreino. Mapas ausentes de 2022/23 e a
+ablação cancelada de quatro geradores são identificados, sem números inventados.
+Os quatro geradores só são incluídos em novo retreino quando habilitados.
+
+```bash
+.venv/bin/python scripts/run_pipeline_final.py --dry-run
+.venv/bin/python scripts/run_pipeline_final.py --mode consult
+.venv/bin/python scripts/run_pipeline_final.py --mode recalculate
+.venv/bin/python scripts/run_pipeline_final.py --mode retrain --run-id novo_retreino
+```
+
 ## Reprodução rápida
 
 Requer Python 3 e os extras de análise:
